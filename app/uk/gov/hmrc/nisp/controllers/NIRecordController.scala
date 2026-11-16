@@ -160,7 +160,7 @@ class NIRecordController @Inject()(
         case _ => false
       }
       val payableGapInfo = PayableGapInfo(appConfig.niRecordPayableYears)
-      
+
       Ok(
         if (class2Enabled) {
           niRecordPageClass2(
