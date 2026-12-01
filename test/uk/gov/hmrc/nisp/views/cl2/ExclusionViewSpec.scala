@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.nisp.views
+package uk.gov.hmrc.nisp.views.cl2
 
 import org.mockito.Mockito.when
 import play.api.mvc.AnyContentAsEmpty
@@ -27,12 +27,13 @@ import uk.gov.hmrc.nisp.fixtures.NispAuthedUserFixture
 import uk.gov.hmrc.nisp.helpers.TestAccountBuilder
 import uk.gov.hmrc.nisp.models.Exclusion
 import uk.gov.hmrc.nisp.utils.Constants
+import uk.gov.hmrc.nisp.views.HtmlSpec
 import uk.gov.hmrc.nisp.views.html.cl2.excluded_sp
 import uk.gov.hmrc.play.language.LanguageUtils
 
 import java.time.{Instant, LocalDate}
 
-class ExclusionNewViewSpec extends HtmlSpec with Injecting {
+class ExclusionViewSpec extends HtmlSpec with Injecting {
 
   val mockAppConfig: ApplicationConfig = mock[ApplicationConfig]
 
@@ -49,6 +50,27 @@ class ExclusionNewViewSpec extends HtmlSpec with Injecting {
     when(mockAppConfig.reportAProblemNonJSUrl).thenReturn("/reportAProblem")
     when(mockAppConfig.contactFormServiceIdentifier).thenReturn("/id")
   }
+
+  val statePensionSummary = "Your State Pension summary"
+  val whenWillReachSPA = "When will I reach State Pension age?"
+  val reachedSPASep2015 = "You reached State Pension age on 6 September 2015."
+  val willReachSPASep2015 = "You will reach State Pension age on 6 September 2015."
+  val willReachSPASep2019 = "You will reach State Pension age on 6 September 2019."
+  val canClaimOnline = "You can claim your State Pension online if you have not already claimed it."
+  val canClaimOnlineLink = "https://www.gov.uk/get-state-pension"
+  val cantFillGapsOnline = "This means you are unable to pay for gaps in your National Insurance record online."
+  val ExcludedIOMText = "We’re unable to calculate your State Pension forecast. You have paid National Insurance in the Isle of Man."
+  val isleOfManPensionText = "You can find out more about your Isle of Man Pension from the Isle of Man Pension Centre."
+  val isleOfManPensionLink = "https://www.gov.im/categories/benefits-and-financial-support/pensions/manx-state-pension/"
+  val contactFuturePensionsText = "Contact the Future Pension Centre to find out if you’ll benefit from paying voluntary contributions."
+  val contactFuturePensionsLink = "https://www.gov.uk/future-pension-centre"
+  val reducedRateMarriedWomanText = "We’re unable to calculate your State Pension forecast. You have paid a reduced rate of National Insurance as a married woman."
+  val reducedRateMarriedWomanLink = "https://www.gov.uk/reduced-national-insurance-married-women"
+  val checkNIForGapsText = "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+  val accountNIRButtonText = "View your National Insurance record"
+  val accountNIRUrl = "/check-your-state-pension/account/nirecord"
+  val deferSPText = "You can delay claiming your State Pension. This means you may get extra State Pension when you do claim it. Find out about delaying your State Pension."
+  val deferSPLinkText = "https://www.gov.uk/deferring-state-pension"
 
   "Exclusion Isle of Man : Can't see NI Record: State Pension Age under consideration - no flag" should {
     lazy val sResult        = inject[excluded_sp]

@@ -52,11 +52,11 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
   val statePensionSummary = "Your State Pension summary"
   val whenWillReachSPA    = "When will I reach State Pension age?"
-  val reachedSPASep2015   = "You reached State Pension age on 6 September 2015"
-  val willReachSPASep2015 = "You will reach State Pension age on 6 September 2015"
-  val willReachSPASep2019 = "You will reach State Pension age on 6 September 2019"
+  val reachedSPASep2015   = "You reached State Pension age on 6 September 2015."
+  val willReachSPASep2015 = "You will reach State Pension age on 6 September 2015."
+  val willReachSPASep2019 = "You will reach State Pension age on 6 September 2019."
   val canClaimOnline      = "You can claim your State Pension online if you have not already claimed it."
-  val canClaimOnlineLink  = "https://www.gov.uk/claim-state-pension-online"
+  val canClaimOnlineLink  = "https://www.gov.uk/get-state-pension"
   val cantFillGapsOnline  = "This means you are unable to pay for gaps in your National Insurance record online."
   val ExcludedIOMText  = "We’re unable to calculate your State Pension forecast. You have paid National Insurance in the Isle of Man."
   val isleOfManPensionText  = "You can find out more about your Isle of Man Pension from the Isle of Man Pension Centre."
@@ -267,8 +267,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
-
-
     "render page with State Pension age may change in the future help text" in {
       assertEqualsText(
         htmlAccountDoc,
@@ -277,7 +275,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
-    "render page with message 'We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms.'" in {
+    "render page with message `We’re unable to calculate your State Pension...` with Isle of Man descriptor message" in {
       assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p1']",
@@ -393,8 +391,8 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
-    "render page with message 'We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms.'" in {
-      assertEqualsMessage(
+    "render page with message `We’re unable to calculate your State Pension...` with Isle of Man descriptor message" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p1']",
         ExcludedIOMText
@@ -618,7 +616,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        "https://www.gov.uk/get-state-pension"
+        canClaimOnlineLink
       )
     }
 
@@ -805,7 +803,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        "https://www.gov.uk/get-state-pension"
+        canClaimOnlineLink
       )
     }
 
