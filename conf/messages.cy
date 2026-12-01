@@ -133,6 +133,7 @@ nisp.main.context.fillGaps.improve.title = Gallwch wella eich rhagolwg
 nisp.main.context.fillGaps.viewGaps = Edrych ar fylchau yn eich cofnod
 nisp.main.context.fillGaps.viewGapsAndCost = Bwrw golwg ar fylchau yn eich cofnod a’r gost o’u llenwi
 nisp.main.context.fillGaps.viewPayableGaps = Bwrw golwg dros fylchau taladwy
+nisp.main.context.fillGaps.viewPayableGaps.cl2 = nisp.main.context.fillGaps.viewPayableGaps.cl2
 nisp.main.context.fillGaps.niRecordCutOff = Eich cofnod Yswiriant Gwladol cyn mis Ebrill {0}
 nisp.main.context.fillGaps.tooLate = Mae’n rhy hwyr i dalu am fylchau yn ein cofnod Yswiriant Gwladol cyn mis Ebrill {0}.
 
@@ -224,8 +225,9 @@ nisp.excluded.spa.defer.linktext0 = Dysgwch ragor am ohirio’ch Pensiwn y Wladw
 
 nisp.excluded.niRecordIntro = Gallwch fwrw golwg dros eich cofnod Yswiriant Gwladol i wirio am fylchau y gallech eu llenwi a’u cyfrif tuag at eich Pensiwn y Wladwriaeth.
 nisp.excluded.niRecordIntroUK = Gweld cofnod o’r cyfraniadau Yswiriant Gwladol y DU sy’n cyfri tuag at eich Pensiwn y Wladwriaeth y DU ac edrych am unrhyw fylchau.
-nisp.excluded.haveReached = Rydych wedi cyrraedd oedran Pensiwn y Wladwriaeth ar <span class="nowrap">{0}</span>
-nisp.excluded.willReach = Byddwch yn cyrraedd oedran Pensiwn y Wladwriaeth ar <span class="nowrap">{0}</span>
+nisp.excluded.haveReached = Rydych wedi cyrraedd oedran Pensiwn y Wladwriaeth ar <span class="nowrap">{0}</span>.
+nisp.excluded.willReach = Byddwch yn cyrraedd oedran Pensiwn y Wladwriaeth ar <span class="nowrap">{0}</span>.
+nisp.excluded.SPA.mayChange = Nid yw eich oedran a’ch rhagolwg Pensiwn y Wladwriaeth yn warant ac maent yn seiliedig ar y gyfraith bresennol. Gall eich oedran Pensiwn y Wladwriaeth newid yn y dyfodol.
 nisp.nirecord.summary.youhave = Mae gennych:
 
 nisp.excluded.cope.processing.h1 = Mae’n ddrwg gennym – ni allwn gyfrifo’ch rhagolwg ar hyn o bryd
@@ -340,6 +342,7 @@ nisp.nirecord.gap.whenyouareclaiming.singular = Credydau Yswiriant Gwladol: <str
 nisp.nirecord.gap.whenyouareclaiming.plural= Credydau Yswiriant Gwladol: <strong>{0} o wythnosau</strong>
 nisp.nirecord.gap.whenyouareclaiming.info.singular = Efallai bod yr wythnos hon wedi cael ei ychwanegu i’ch cofnod os oeddech yn sâl/anabl, yn ddi-waith, yn gofalu am rywun yn llawn amser neu ar wasanaeth rheithgor.
 nisp.nirecord.gap.whenyouareclaiming.info.plural = Mae’n bosibl bod y rhain wedi cael eu hychwanegu at eich cofnod os oeddech yn sâl/anabl, yn ddi-waith, yn gofalu am rywun ar sail amser llawn neu ar wasanaeth rheithgor.
+nisp.nirecord.gap.whenyouareclaiming.info.plural.cl2 = nisp.nirecord.gap.whenyouareclaiming.info.plural.cl2
 
 nisp.nirecord.unavailableyear = Nid yw eich cofnod ar gyfer y flwyddyn hon ar gael eto
 nisp.nirecord.yourcontributionfrom = Mae gennych gyfraniadau o

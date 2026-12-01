@@ -338,12 +338,12 @@ class StatePensionMQPViewSpec
             )
           }
 
-          "render page with link 'Find out about National Insurance.'" in {
+          "render page with link 'Find out about National Insurance'" in {
             mockSetup
             assertEqualsText(
               doc,
               "[data-spec='state_pension__mqp__find_out_ni']",
-              "Find out about National Insurance."
+              "Find out about National Insurance"
             )
 
             assertLinkHasValue(
@@ -353,12 +353,12 @@ class StatePensionMQPViewSpec
             )
           }
 
-          "render page with link 'Find out how much National Insurance you pay.'" in {
+          "render page with link 'Find out how much National Insurance you pay'" in {
             mockSetup
             assertEqualsText(
               doc,
               "[data-spec='state_pension__mqp__find_out_ni_you_pay']",
-              "Find out how much National Insurance you pay."
+              "Find out how much National Insurance you pay"
             )
 
             assertLinkHasValue(
@@ -368,12 +368,12 @@ class StatePensionMQPViewSpec
             )
           }
 
-          "render page with link 'Find out about getting National Insurance credits.'" in {
+          "render page with link 'Find out about getting National Insurance credits'" in {
             mockSetup
             assertEqualsText(
               doc,
               "[data-spec='state_pension__mqp__find_out_ni_credits']",
-              "Find out about getting National Insurance credits."
+              "Find out about getting National Insurance credits"
             )
 
             assertLinkHasValue(
@@ -582,7 +582,7 @@ class StatePensionMQPViewSpec
             assertLinkHasValue(
               doc,
               "[data-spec='state_pension__mqp__cant_get_with_gaps']",
-              "/check-your-state-pension/account/nirecord"
+              "/check-your-state-pension/account/nirecord/gaps"
             )
           }
         }

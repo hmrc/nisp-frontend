@@ -106,7 +106,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='exclusions__dead__p1']",
         "Contact HMRC to find out about your State Pension forecast."
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__dead__link1']",
@@ -160,6 +159,14 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page with message unable to pay gaps information text" in {
       assertEqualsText(
         htmlAccountDoc,
@@ -182,7 +189,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='exclusion_isleOfMan_sp__p2']",
         isleOfManPensionText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__link1']",
@@ -261,7 +267,17 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
-    "render page with message 'We’re unable to calculate your State Pension...' with Isle of Man descriptor text " in {
+
+
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with message 'We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms.'" in {
       assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p1']",
@@ -297,7 +313,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
@@ -369,6 +384,21 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='exclusion_isleOfMan_sp__p1']",
         ExcludedIOMText
       )
+      }
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with message 'We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms.'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='exclusion_isleOfMan_sp__p1']",
+        ExcludedIOMText
+      )
     }
 
     "render page with message unable to pay gaps information text" in {
@@ -385,7 +415,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='exclusion_isleOfMan_sp__p2']",
         isleOfManPensionText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__link1']",
@@ -399,7 +428,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
@@ -587,11 +615,10 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='post_state_pension_age__p1']",
         canClaimOnline
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        canClaimOnlineLink
+        "https://www.gov.uk/get-state-pension"
       )
     }
 
@@ -620,7 +647,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__govukButton']",
         accountNIRButtonText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__govukButton']",
@@ -682,7 +708,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='post_state_pension_age__p1']",
         canClaimOnline
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
@@ -777,11 +802,10 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='post_state_pension_age__p1']",
         canClaimOnline
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        canClaimOnlineLink
+        "https://www.gov.uk/get-state-pension"
       )
     }
 
@@ -810,7 +834,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__govukButton']",
         accountNIRButtonText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__govukButton']",
@@ -860,6 +883,14 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page with text  We’re unable to calculate your State Pension forecast. We are working on fixing this." in {
       assertEqualsText(
         htmlAccountDoc,
@@ -874,7 +905,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
@@ -947,6 +977,14 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page with text 'We’re unable to calculate your State Pension forecast. We are working on fixing this.'" in {
       assertEqualsText(
         htmlAccountDoc,
@@ -961,7 +999,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
@@ -1034,6 +1071,14 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page with text We’re unable to calculate your State Pension forecast. We are working on fixing this." in {
       assertEqualsText(
         htmlAccountDoc,
@@ -1048,7 +1093,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
@@ -1121,13 +1165,20 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page text `We’re unable to calculate your State Pension forecast...` with MWRRE help text and page link" in {
       assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__p1']",
         reducedRateMarriedWomanText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__link1']",
@@ -1149,14 +1200,13 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
         contactFuturePensionsLink
       )
     }
-    
+
     "not render View your National Insurance Record help text" in {
       htmlAccountDoc
         .select("""[data-spec="excluded_sp__p2"]""")
@@ -1218,13 +1268,20 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page text `We’re unable to calculate your State Pension forecast...` with MWRRE help text and page link" in {
       assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__p1']",
         reducedRateMarriedWomanText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__link1']",
@@ -1238,7 +1295,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
@@ -1307,13 +1363,20 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       )
     }
 
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
     "render page text `We’re unable to calculate your State Pension forecast...` with MWRRE help text and page link" in {
       assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__p1']",
         reducedRateMarriedWomanText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__link1']",
@@ -1335,7 +1398,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
         "[data-spec='excluded_sp__p1']",
         contactFuturePensionsText
       )
-
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",

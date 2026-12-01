@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.nisp.controllers
 
-import org.mockito.ArgumentMatchers.{any as mockAny, eq as mockEQ}
+import org.mockito.ArgumentMatchers.{any => mockAny, eq => mockEQ}
 import org.mockito.Mockito.{reset, when}
 import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
@@ -24,12 +24,12 @@ import play.api.Application
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.mvc.{AnyContentAsEmpty, Result}
-import play.api.test.Helpers.*
+import play.api.test.Helpers._
 import play.api.test.{FakeRequest, Injecting}
 import uk.gov.hmrc.http.SessionKeys
 import uk.gov.hmrc.nisp.controllers.auth.ExcludedAuthAction
-import uk.gov.hmrc.nisp.helpers.*
-import uk.gov.hmrc.nisp.models.*
+import uk.gov.hmrc.nisp.helpers._
+import uk.gov.hmrc.nisp.models._
 import uk.gov.hmrc.nisp.services.{NationalInsuranceService, StatePensionService}
 import uk.gov.hmrc.nisp.utils.UnitSpec
 
@@ -66,7 +66,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
   val mciMessaging      = "We need to talk to you about an MCI error before you sign in."
 
   val postSPAMessagingText1     = "You can "
-  val postSPAMessagingHref1     = "href=\"https://www.gov.uk/claim-state-pension-online\""
+  val postSPAMessagingHref1     = "href=\"https://www.gov.uk/get-state-pension\""
   val postSPAMessagingLinkText  = "claim your State Pension online"
   val postSPAMessagingHref2     = "href=\"https://www.gov.uk/deferring-state-pension\""
   val postSPAMessagingText2     = "if you have not already claimed it."
@@ -86,6 +86,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
   val mwrreMessagingNILinkText = "paid a reduced rate of National Insurance as a married woman (opens in new tab)"
 
   val abroadMessaging                = "We’re unable to calculate your UK State Pension forecast as you’ve lived or worked abroad."
+  val spaAndForecastMayChange        = "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
   val copeProcessingHeader           = "Sorry, we are unable to calculate your forecast at the moment"
   val copeProcessingExtendedHeader   = "Sorry, we are still working on updates to your forecast"
   val copeFailedHeader               = "Sorry, we cannot show your forecast online"
@@ -335,6 +336,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
           redirectLocation(result) shouldBe None
           contentAsString(result)    should not include deadMessaging
           contentAsString(result)    should not include mciMessaging
+          contentAsString(result)    should not include spaAndForecastMayChange
           contentAsString(result)    should include(postSPAMessagingText1)
           contentAsString(result)    should include(postSPAMessagingHref1)
           contentAsString(result)    should include(postSPAMessagingLinkText)
@@ -377,6 +379,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
           redirectLocation(result) shouldBe None
           contentAsString(result)    should not include deadMessaging
           contentAsString(result)    should not include mciMessaging
+          contentAsString(result)    should include(spaAndForecastMayChange)
           contentAsString(result)    should not include postSPAMessagingLinkText
           contentAsString(result)    should include(dissonanceMessaging)
           contentAsString(result)    should include(showNIHelpText)
@@ -415,6 +418,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
           redirectLocation(result) shouldBe None
           contentAsString(result)    should not include deadMessaging
           contentAsString(result)    should not include mciMessaging
+          contentAsString(result)    should include(spaAndForecastMayChange)
           contentAsString(result)    should not include postSPAMessagingLinkText
           contentAsString(result)    should not include dissonanceMessaging
           contentAsString(result)    should include(isleOfManMessagingSP)
@@ -476,6 +480,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
           contentAsString(result)    should not include isleOfManMessagingSP
           contentAsString(result)    should not include showNIHelpText
           contentAsString(result)    should not include showNIButton
+          contentAsString(result)    should include(spaAndForecastMayChange)
           contentAsString(result)    should include(mwrreMessagingSP)
           contentAsString(result)    should include(mwrreMessagingSPHref)
           contentAsString(result)    should include(mwrreMessagingSPLinkText)
@@ -541,6 +546,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
           contentAsString(result)    should not include isleOfManMessagingSP
           contentAsString(result)    should not include showNIHelpText
           contentAsString(result)    should not include showNIButton
+          contentAsString(result)    should include(spaAndForecastMayChange)
           contentAsString(result)    should include(mwrreMessagingSP)
           contentAsString(result)    should include(mwrreMessagingSPHref)
           contentAsString(result)    should include(mwrreMessagingSPLinkText)
@@ -593,6 +599,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
 
           val result = generateSPRequest
           redirectLocation(result) shouldBe None
+          contentAsString(result)    should include(spaAndForecastMayChange)
           contentAsString(result)    should include(showNIHelpText)
           contentAsString(result)    should include(showNIButton)
         }
@@ -626,6 +633,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
 
           val result = generateSPRequest
           redirectLocation(result) shouldBe None
+          contentAsString(result)    should include(spaAndForecastMayChange)
           contentAsString(result)    should not include showNIHelpText
           contentAsString(result)    should not include showNIButton
         }
@@ -663,6 +671,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
 
           val result = generateSPRequest
           redirectLocation(result) shouldBe None
+          contentAsString(result)    should include(spaAndForecastMayChange)
         }
       }
 
@@ -698,6 +707,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
 
           val result = generateSPRequest
           redirectLocation(result) shouldBe None
+          contentAsString(result)    should not include spaAndForecastMayChange
         }
       }
 
@@ -732,6 +742,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
 
           val result = generateSPRequest
           redirectLocation(result) shouldBe None
+          contentAsString(result)    should not include spaAndForecastMayChange
         }
       }
 
@@ -762,6 +773,7 @@ class ExclusionControllerSpec extends UnitSpec with GuiceOneAppPerSuite with Inj
 
           val result = generateSPRequest
           redirectLocation(result) shouldBe None
+          contentAsString(result)    should include(spaAndForecastMayChange)
         }
       }
 

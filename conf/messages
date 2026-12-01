@@ -133,6 +133,7 @@ nisp.main.context.fillGaps.improve.title = You can improve your forecast
 nisp.main.context.fillGaps.viewGaps = View gaps in your record
 nisp.main.context.fillGaps.viewGapsAndCost = View gaps in your record and the costs of filling them
 nisp.main.context.fillGaps.viewPayableGaps = View payable gaps
+nisp.main.context.fillGaps.viewPayableGaps.cl2 = Check if you can pay for gaps online
 nisp.main.context.fillGaps.niRecordCutOff = Your National Insurance record before April {0}
 nisp.main.context.fillGaps.tooLate = It’s too late to pay for gaps in your National Insurance record before April {0}.
 
@@ -227,8 +228,9 @@ nisp.excluded.spa.defer.linktext0 = Find out about delaying your State Pension
 
 nisp.excluded.niRecordIntro = You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension.
 nisp.excluded.niRecordIntroUK = See a record of the UK National Insurance contributions which count towards your UK State Pension and check for any gaps.
-nisp.excluded.haveReached = You reached State Pension age on {0}
-nisp.excluded.willReach = You will reach State Pension age on <span class="nowrap">{0}</span>
+nisp.excluded.haveReached = You reached State Pension age on {0}.
+nisp.excluded.willReach = You will reach State Pension age on <span class="nowrap">{0}</span>.
+nisp.excluded.SPA.mayChange = Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future.
 nisp.nirecord.summary.youhave = You have:
 
 nisp.excluded.cope.processing.h1 = Sorry, we are unable to calculate your forecast at the moment
@@ -335,6 +337,7 @@ nisp.nirecord.gap.whenyouareclaiming.singular = National Insurance credits: <str
 nisp.nirecord.gap.whenyouareclaiming.plural= National Insurance credits: <strong>{0} weeks</strong>
 nisp.nirecord.gap.whenyouareclaiming.info.singular = This week may have been added to your record if you were ill/disabled, unemployed, caring for someone full-time or on jury service.
 nisp.nirecord.gap.whenyouareclaiming.info.plural = These may have been added to your record if you were ill/disabled, unemployed, caring for someone full-time or on jury service.
+nisp.nirecord.gap.whenyouareclaiming.info.plural.cl2 = Credits may be added to your record if you were ill, disabled, unemployed, caring for someone full-time or on jury service.
 
 nisp.nirecord.unavailableyear = Your record for this year is not available yet
 nisp.nirecord.yourcontributionfrom = You have contributions from
@@ -490,9 +493,9 @@ nisp.mqp.cantFillGapsP2 = This means you are unable to pay for gaps in your Nati
 nisp.mqp.cantFillGapsP3 = Filling the gaps in your record is not enough to get State Pension.
 
 nisp.mqp.otherWays = Other ways to increase my income
-nisp.mqp.findOutAboutNI = Find out about National Insurance.
-nisp.mqp.findOutAboutNIYouPay = Find out how much National Insurance you pay.
-nisp.mqp.findOutAboutNICredits = Find out about getting National Insurance credits.
+nisp.mqp.findOutAboutNI = Find out about National Insurance
+nisp.mqp.findOutAboutNIYouPay = Find out how much National Insurance you pay
+nisp.mqp.findOutAboutNICredits = Find out about getting National Insurance credits
 nisp.mqp.childBenefits = If you claimed Child Benefit between 6 April 1978 and 5 April 2010, you may be able to claim Home Responsibilities Protection to fill gaps in your National Insurance record. {0}
 nisp.mqp.childBenefits.link = Check if you are eligible to claim Home Responsibilities Protection
 nisp.mqp.pensionCredit = You may be able to claim Pension Credit if you’re on a low income. {0}
