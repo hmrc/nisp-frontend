@@ -29,6 +29,7 @@ import uk.gov.hmrc.nisp.models.Exclusion
 import uk.gov.hmrc.nisp.utils.Constants
 import uk.gov.hmrc.nisp.views.HtmlSpec
 import uk.gov.hmrc.nisp.views.html.cl2.excluded_sp
+import uk.gov.hmrc.nisp.views.html.{excluded_dead, excluded_mci}
 import uk.gov.hmrc.play.language.LanguageUtils
 
 import java.time.{Instant, LocalDate}
@@ -72,6 +73,49 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
   val deferSPText = "You can delay claiming your State Pension. This means you may get extra State Pension when you do claim it. Find out about delaying your State Pension."
   val deferSPLinkText = "https://www.gov.uk/deferring-state-pension"
 
+  "Exclusion Dead" should {
+    lazy val sResult        = inject[excluded_dead]
+    lazy val htmlAccountDoc = asDocument(sResult(Exclusion.Dead, Some(65)).toString)
+
+    "not render the UR banner" in {
+      val urBanner = htmlAccountDoc.getElementById("full-width-banner")
+      assert(urBanner == null)
+    }
+
+    "render with correct page title" in {
+      assertElementContainsText(
+        htmlAccountDoc,
+        "title",
+        messages("nisp.excluded.title")
+          + Constants.titleSplitter
+          + messages("nisp.title.extension")
+          + Constants.titleSplitter
+          + messages("nisp.gov-uk")
+      )
+    }
+
+    "render page with heading  Your State Pension summary " in {
+      val h1 = htmlAccountDoc.select("[data-spec='excluded_dead__h1']")
+
+      h1 should not be empty
+      h1.first().tagName() shouldBe "h1"
+      h1.text() shouldBe statePensionSummary
+    }
+
+    "render page with message 'Contact HMRC to find out about your State Pension forecast.'" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusions__dead__p1']",
+        "Contact HMRC to find out about your State Pension forecast."
+      )
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='exclusions__dead__link1']",
+        "https://www.gov.uk/find-hmrc-contacts/income-tax-enquiries"
+      )
+    }
+  }
+
   "Exclusion Isle of Man : Can't see NI Record: State Pension Age under consideration - no flag" should {
     lazy val sResult        = inject[excluded_sp]
     lazy val htmlAccountDoc =
@@ -98,7 +142,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -106,59 +150,64 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with heading 'You’ll reach State Pension age on 6 sep 2019' " in {
-      assertContainsDynamicMessage(
+    "render page with text 'You will reach State Pension age on 6 sep 2019' " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2019, 9, 6)),
-        null,
-        null
+        willReachSPASep2019
+      )
+    }
+
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
       )
     }
 
     "render page with message unable to pay gaps information text" in {
-      htmlAccountDoc.select("[data-spec='exclusion_isleOfMan_cant_pay_gaps_sp_p1']").text() shouldBe
-        "This means you are unable to pay for gaps in your National Insurance record online."
-    }
-
-    "render page with message  We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms." in {
-      assertEqualsMessage(
+      assertEqualsText(
         htmlAccountDoc,
-        "[data-spec='exclusion_isleOfMan_sp__p1']",
-        "nisp.excluded.isleOfMan.sp.line1"
+        "[data-spec='exclusion_isleOfMan_cant_pay_gaps_sp_p1']",
+        cantFillGapsOnline
       )
     }
 
-    "render page with message 'For more information about the Retirement Pension scheme, visit' " in {
-      assertEqualsValue(
+    "render page with message `We’re unable to calculate your State Pension...` with Isle of Man descriptor message" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusion_isleOfMan_sp__p1']",
+        ExcludedIOMText
+      )
+    }
+
+    "render page with message 'You can find out more about your Isle of Man Pension from the Isle of Man Pension Centre.' " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p2']",
-        messages("nisp.excluded.isleOfMan.sp.line2", messages("nisp.excluded.isleOfMan.sp.line2.linktext")) + "."
+        isleOfManPensionText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__link1']",
-        "https://www.gov.im/categories/benefits-and-financial-support/pensions/manx-state-pension/"
+        isleOfManPensionLink
       )
     }
 
     "render page with message 'Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions.' " in {
-      assertEqualsValue(
-        htmlAccountDoc,
-        "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
-      )
+      htmlAccountDoc
+        .select("[data-spec='excluded_sp__p1']")
+        .text shouldBe
+        contactFuturePensionsText
+
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
@@ -201,7 +250,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -209,59 +258,65 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with heading 'You’ll reach State Pension age on 6 sep 2019' " in {
-      assertContainsDynamicMessage(
+    "render page with text 'You will reach State Pension age on 6 sep 2019' " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2019, 9, 6)),
-        null,
-        null
+        willReachSPASep2019
       )
     }
 
-    "render page with message 'We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms.'" in {
-      assertEqualsMessage(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with message `We’re unable to calculate your State Pension...` with Isle of Man descriptor message" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p1']",
-        "nisp.excluded.isleOfMan.sp.line1"
+        ExcludedIOMText
       )
     }
 
     "render page with message unable to pay gaps information text" in {
-      htmlAccountDoc.select("[data-spec='exclusion_isleOfMan_cant_pay_gaps_sp_p1']").text() shouldBe
-        "This means you are unable to pay for gaps in your National Insurance record online."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusion_isleOfMan_cant_pay_gaps_sp_p1']",
+        cantFillGapsOnline
+      )
     }
 
-    "render page with message 'For more information about the Retirement Pension scheme, visit' " in {
-      assertEqualsValue(
+    "render page with message 'You can find out more about your Isle of Man Pension from the Isle of Man Pension Centre.' " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p2']",
-        messages("nisp.excluded.isleOfMan.sp.line2", messages("nisp.excluded.isleOfMan.sp.line2.linktext")) + "."
+        isleOfManPensionText
       )
+
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__link1']",
-        "https://www.gov.im/categories/benefits-and-financial-support/pensions/manx-state-pension/"
+        isleOfManPensionLink
       )
     }
 
     "render page with message 'Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions.' " in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
@@ -304,7 +359,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -312,59 +367,71 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with heading 'You’ll reach State Pension age on 6 Sep 2019' " in {
-      assertContainsDynamicMessage(
+    "render page with text 'You will reach State Pension age on 6 Sep 2019' " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2019, 9, 6)),
-        null,
-        null
+        willReachSPASep2019
       )
     }
 
-    "render page with message 'We’re unable to calculate your State Pension, as the Isle of Man Government is currently undertaking a review of its Retirement Pension scheme. It will not be adopting the new State Pension reforms.'" in {
-      assertEqualsMessage(
+    "render page with message 'We’re unable to calculate your State Pension...' with Isle of Man descriptor text " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p1']",
-        "nisp.excluded.isleOfMan.sp.line1"
+        ExcludedIOMText
+      )
+    }
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with message `We’re unable to calculate your State Pension...` with Isle of Man descriptor message" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusion_isleOfMan_sp__p1']",
+        ExcludedIOMText
       )
     }
 
     "render page with message unable to pay gaps information text" in {
-      htmlAccountDoc.select("[data-spec='exclusion_isleOfMan_cant_pay_gaps_sp_p1']").text() shouldBe
-        "This means you are unable to pay for gaps in your National Insurance record online."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusion_isleOfMan_cant_pay_gaps_sp_p1']",
+        cantFillGapsOnline
+      )
     }
 
-    "render page with message 'For more information about the Retirement Pension scheme, visit' " in {
-      assertEqualsValue(
+    "render page with message 'You can find out more about your Isle of Man Pension from the Isle of Man Pension Centre.' " in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__p2']",
-        messages("nisp.excluded.isleOfMan.sp.line2", messages("nisp.excluded.isleOfMan.sp.line2.linktext")) + "."
+        isleOfManPensionText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusion_isleOfMan_sp__link1']",
-        "https://www.gov.im/categories/benefits-and-financial-support/pensions/manx-state-pension/"
+        isleOfManPensionLink
       )
     }
 
     "render page with message 'Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions.' " in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
@@ -378,6 +445,121 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       htmlAccountDoc
         .select("""[data-spec="excluded_sp__govukButton"]""")
         .isEmpty shouldBe true
+    }
+  }
+
+  "Exclusion Manual Correspondence Indicator(MCI)" should {
+    lazy val sResult = inject[excluded_mci]
+
+    lazy val htmlAccountDoc = asDocument(sResult(Exclusion.ManualCorrespondenceIndicator, Some(40)).toString)
+
+    "render with correct page title" in {
+      assertElementContainsText(
+        htmlAccountDoc,
+        "title",
+        messages("nisp.excluded.mci.title") +
+          Constants.titleSplitter +
+          messages("nisp.title.extension") +
+          Constants.titleSplitter +
+          messages("nisp.gov-uk")
+      )
+    }
+
+    "render page with heading 'You cannot access your account right now'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__h1']",
+        "nisp.excluded.mci.title"
+      )
+
+    }
+
+    "render page with text  'We need to speak to you before you can log in to the service.' " in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__p_lede']",
+        "nisp.excluded.mci.info"
+      )
+    }
+
+    "render page with text 'How to contact us'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__h2']",
+        "nisp.excluded.mci.howToFix"
+      )
+    }
+
+    "render page with message 'Telephone: 0300 200 3300' " in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__ul__how_to_fix__1']",
+        "nisp.excluded.mci.howToFix.message1"
+      )
+    }
+
+    "render page with message 'Textphone: 0300 200 3319'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__ul__how_to_fix__2']",
+        "nisp.excluded.mci.howToFix.message2"
+      )
+    }
+
+    "render page with message 'Outside UK: +44 135 535 9022'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__ul__how_to_fix__3']",
+        "nisp.excluded.mci.howToFix.message3"
+      )
+    }
+
+    "render page with message 'Phone lines are open:'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__p2']",
+        "nisp.excluded.mci.howToContact"
+      )
+    }
+
+    "render page with message '8am to 8pm, Monday to Friday'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__ul__how_to_contact__1']",
+        "nisp.excluded.mci.howToContact.weekdays"
+      )
+    }
+
+    "render page with message '8am to 4pm Saturdays'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__ul__how_to_contact__2']",
+        "nisp.excluded.mci.howToContact.saturday"
+      )
+    }
+
+    "render page with message '9am to 5pm Sundays'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__ul__how_to_contact__3']",
+        "nisp.excluded.mci.howToContact.sunday"
+      )
+    }
+
+    "render page with message 'Closed bank holidays.'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__p3']",
+        "nisp.excluded.mci.howToContact.bankholiday"
+      )
+    }
+
+    "render page with message 'Find out about call charges (opens in a new window)'" in {
+      assertEqualsMessage(
+        htmlAccountDoc,
+        "[data-spec='excluded_mci__link1']",
+        "nisp.excluded.mci.howToContact.link"
+      )
     }
   }
 
@@ -408,7 +590,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -416,56 +598,60 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with text  You reached State Pension age on 6 September 2015 when you were 70 " in {
-      assertContainsDynamicMessage(
+    "render page with text You reached State Pension age on 6 September 2015" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1a']",
-        "nisp.excluded.haveReached",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        70.toString,
-        null
+        reachedSPASep2015
       )
     }
 
     "render page with message  'You can claim your State Pension online if you have not already claimed it.' " in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__p1']",
-        messages(
-          "nisp.excluded.spa",
-          messages("nisp.excluded.spa.linktext0")
-        )
+        canClaimOnline
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        "https://www.gov.uk/get-state-pension"
+        canClaimOnlineLink
       )
+    }
+
+    "render page with help message for deferring state pension with link to delaying state pension page" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='post_state_pension_age_defer__p1']",
+        deferSPText
+      )
+
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age_defer__link1']",
-        "https://www.gov.uk/deferring-state-pension"
+        deferSPLinkText
       )
     }
 
-    // Changed from the original view: the help text is now rendered for PostStatePensionAge
-    "render page with help message for National Insurance Record button" in {
-      val helpMessage = htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
-
-      helpMessage should not be empty
-      helpMessage.text() shouldBe
-        "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+    "not render page with help message for National Insurance Record button" in {
+      htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
+        .isEmpty shouldBe true
     }
 
     "render page with view your National Insurance record button" in {
-      val button = htmlAccountDoc.select("[data-spec='excluded_sp__govukButton']")
-
-      button should not be empty
-      button.text() shouldBe "View your National Insurance record"
-      button.attr("href") shouldBe "/check-your-state-pension/account/nirecord"
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRButtonText
+      )
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRUrl
+      )
     }
   }
 
@@ -497,7 +683,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -505,55 +691,60 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with text  You reached State Pension age on 6 September 2015 when you were 70 " in {
-      assertContainsDynamicMessage(
+    "render page with text  You reached State Pension age on 6 September 2015" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1a']",
-        "nisp.excluded.haveReached",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        70.toString,
-        null
+        reachedSPASep2015
       )
     }
 
     "render page with message  'You can claim your State Pension online if you have not already claimed it.' " in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__p1']",
-        messages(
-          "nisp.excluded.spa",
-          messages("nisp.excluded.spa.linktext0")
-        )
+        canClaimOnline
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        "https://www.gov.uk/get-state-pension"
+        canClaimOnlineLink
       )
+    }
+
+    "render page with help message for deferring state pension with link to delaying state pension page" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='post_state_pension_age_defer__p1']",
+        deferSPText
+      )
+
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age_defer__link1']",
-        "https://www.gov.uk/deferring-state-pension"
+        deferSPLinkText
       )
     }
 
-    "render page with help message for National Insurance Record button" in {
-      val helpMessage = htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
-
-      helpMessage should not be empty
-      helpMessage.text() shouldBe
-        "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+    "not render page with help message for National Insurance Record button" in {
+      htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
+        .isEmpty shouldBe true
     }
 
     "render page with view your National Insurance record button" in {
-      val button = htmlAccountDoc.select("[data-spec='excluded_sp__govukButton']")
-
-      button should not be empty
-      button.text() shouldBe "View your National Insurance record"
-      button.attr("href") shouldBe "/check-your-state-pension/account/nirecord"
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRButtonText
+      )
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRUrl
+      )
     }
   }
 
@@ -585,7 +776,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -593,55 +784,60 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with text  You reached State Pension age on 6 September 2015 when you were 70 " in {
-      assertContainsDynamicMessage(
+    "render page with text  You reached State Pension age on 6 September 2015" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1a']",
-        "nisp.excluded.haveReached",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        70.toString,
-        null
+        reachedSPASep2015
       )
     }
 
     "render page with message  'You can claim your State Pension online if you have not already claimed it.' " in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__p1']",
-        messages(
-          "nisp.excluded.spa",
-          messages("nisp.excluded.spa.linktext0")
-        )
+        canClaimOnline
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age__link1']",
-        "https://www.gov.uk/get-state-pension"
+        canClaimOnlineLink
       )
+    }
+
+    "render page with help message for deferring state pension with link to delaying state pension page" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='post_state_pension_age_defer__p1']",
+        deferSPText
+      )
+
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='post_state_pension_age_defer__link1']",
-        "https://www.gov.uk/deferring-state-pension"
+        deferSPLinkText
       )
     }
 
-    "render page with help message for National Insurance Record button" in {
-      val helpMessage = htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
-
-      helpMessage should not be empty
-      helpMessage.text() shouldBe
-        "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+    "not render page with help message for National Insurance Record button" in {
+      htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
+        .isEmpty shouldBe true
     }
 
     "render page with view your National Insurance record button" in {
-      val button = htmlAccountDoc.select("[data-spec='excluded_sp__govukButton']")
-
-      button should not be empty
-      button.text() shouldBe "View your National Insurance record"
-      button.attr("href") shouldBe "/check-your-state-pension/account/nirecord"
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRButtonText
+      )
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRUrl
+      )
     }
   }
 
@@ -667,7 +863,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -675,57 +871,66 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
-    "render page with text 'You will reach your  State Pension age on 6 September 2015'" in {
-      assertContainsDynamicMessage(
+    "render page with text 'You will reach State Pension age on 6 September 2015'" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        null,
-        null
+        willReachSPASep2015
       )
     }
 
-    "render page with text  We’re unable to calculate your State Pension forecast at the moment and we’re working on fixing this." in {
-      assertEqualsMessage(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with text  We’re unable to calculate your State Pension forecast. We are working on fixing this." in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__amountdissonance__p1']",
-        "nisp.excluded.amountdissonance"
+        "We’re unable to calculate your State Pension forecast. We are working on fixing this."
       )
     }
 
     "render page with text  Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions." in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
     "render page with help message for National Insurance Record button for Dissonance" in {
-      val helpMessage = htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
-
-      helpMessage.text() shouldBe
-        "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__p2']",
+        checkNIForGapsText
+      )
     }
 
     "render page with view your National Insurance record button" in {
-      val button = htmlAccountDoc.select("[data-spec='excluded_sp__govukButton']")
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRButtonText
+      )
 
-      button should not be empty
-      button.text() shouldBe "View your National Insurance record"
-      button.attr("href") shouldBe "/check-your-state-pension/account/nirecord"
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRUrl
+      )
     }
   }
 
@@ -752,7 +957,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -760,57 +965,66 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
     "render page with text 'You will reach your  State Pension age on 6 September 2015'" in {
-      assertContainsDynamicMessage(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        null,
-        null
+        willReachSPASep2015
       )
     }
 
-    "render page with text 'We’re unable to calculate your State Pension forecast at the moment and we’re working on fixing this.'" in {
-      assertEqualsMessage(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with text 'We’re unable to calculate your State Pension forecast. We are working on fixing this.'" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__amountdissonance__p1']",
-        "nisp.excluded.amountdissonance"
+        "We’re unable to calculate your State Pension forecast. We are working on fixing this."
       )
     }
 
     "render page with text 'Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions.'" in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
     "render page with help message for National Insurance Record button for dissonance" in {
-      val helpMessage = htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
-
-      helpMessage.text() shouldBe
-        "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__p2']",
+        checkNIForGapsText
+      )
     }
 
     "render page with view your National Insurance record button dissonance" in {
-      val button = htmlAccountDoc.select("[data-spec='excluded_sp__govukButton']")
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRButtonText
+      )
 
-      button should not be empty
-      button.text() shouldBe "View your National Insurance record"
-      button.attr("href") shouldBe "/check-your-state-pension/account/nirecord"
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRUrl
+      )
     }
   }
 
@@ -837,7 +1051,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -845,57 +1059,66 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
+      h2.text() shouldBe whenWillReachSPA
     }
 
     "render page with text  You will reach your  State Pension age on 6 September 2015" in {
-      assertContainsDynamicMessage(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        null,
-        null
+        willReachSPASep2015
       )
     }
 
-    "render page with text  We’re unable to calculate your State Pension forecast at the moment and we’re working on fixing this." in {
-      assertEqualsMessage(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page with text We’re unable to calculate your State Pension forecast. We are working on fixing this." in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__amountdissonance__p1']",
-        "nisp.excluded.amountdissonance"
+        "We’re unable to calculate your State Pension forecast. We are working on fixing this."
       )
     }
 
     "render page with text  Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions." in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
     "render page with help message for National Insurance Record button" in {
-      val helpMessage = htmlAccountDoc.select("[data-spec='excluded_sp__p2']")
-
-      helpMessage.text() shouldBe
-        "You can view your National Insurance record to check for gaps that you may be able to fill and make count towards your State Pension."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__p2']",
+        checkNIForGapsText
+      )
     }
 
     "render page with view your National Insurance record button" in {
-      val button = htmlAccountDoc.select("[data-spec='excluded_sp__govukButton']")
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRButtonText
+      )
 
-      button should not be empty
-      button.text() shouldBe "View your National Insurance record"
-      button.attr("href") shouldBe "/check-your-state-pension/account/nirecord"
+      assertLinkHasValue(
+        htmlAccountDoc,
+        "[data-spec='excluded_sp__govukButton']",
+        accountNIRUrl
+      )
     }
   }
 
@@ -922,7 +1145,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -930,63 +1153,56 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
-    }
-
-    "render page with heading 'You’ll reach State Pension age on' " in {
-      val sDate = langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6))
-      assertContainsDynamicMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        sDate,
-        null,
-        null
-      )
+      h2.text() shouldBe whenWillReachSPA
     }
 
     "render page with text - You will reach your  State Pension age on 6 September 2015" in {
-      assertContainsDynamicMessage(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        null,
-        null
+        willReachSPASep2015
       )
     }
 
-    "render page with text  We’re unable to calculate your State Pension forecast as you have paid a reduced rate of National Insurance as a married woman." in {
-      assertEqualsValue(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page text `We’re unable to calculate your State Pension forecast...` with MWRRE help text and page link" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__p1']",
-        messages("nisp.excluded.mwrre.sp", messages("nisp.excluded.mwrre.sp.linktext")) + "."
+        reducedRateMarriedWomanText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__link1']",
-        "https://www.gov.uk/reduced-national-insurance-married-women"
+        reducedRateMarriedWomanLink
       )
     }
 
     "render page with message unable to pay gaps information text" in {
-      htmlAccountDoc.select("[data-spec='exclusion_mwrre_cant_pay_gaps_sp_p1']").text() shouldBe
-        "This means you are unable to pay for gaps in your National Insurance record online."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusion_mwrre_cant_pay_gaps_sp_p1']",
+        cantFillGapsOnline
+      )
     }
 
     "render page with text  Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions." in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
@@ -1032,7 +1248,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -1040,58 +1256,48 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
-    }
-
-    "render page with heading 'You’ll reach State Pension age on' " in {
-      val sDate = langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6))
-      assertContainsDynamicMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        sDate,
-        null,
-        null
-      )
+      h2.text() shouldBe whenWillReachSPA
     }
 
     "render page with text 'You will reach your  State Pension age on 6 September 2015'" in {
-      assertContainsDynamicMessage(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        null,
-        null
+        willReachSPASep2015
       )
     }
 
-    "render page with text 'We’re unable to calculate your State Pension forecast as you have paid a reduced rate of National Insurance as a married woman (opens in new tab).'" in {
-      assertEqualsValue(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page text `We’re unable to calculate your State Pension forecast...` with MWRRE help text and page link" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__p1']",
-        messages("nisp.excluded.mwrre.sp", messages("nisp.excluded.mwrre.sp.linktext")) + "."
+        reducedRateMarriedWomanText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__link1']",
-        "https://www.gov.uk/reduced-national-insurance-married-women"
+        reducedRateMarriedWomanLink
       )
     }
 
     "render page with text 'Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions.'" in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
@@ -1137,7 +1343,7 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h1 should not be empty
       h1.first().tagName() shouldBe "h1"
-      h1.text() shouldBe "Your State Pension summary"
+      h1.text() shouldBe statePensionSummary
     }
 
     "render page with h2 'When will I reach State Pension age?'" in {
@@ -1145,63 +1351,56 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
       h2 should not be empty
       h2.first().tagName() shouldBe "h2"
-      h2.text() shouldBe "When will I reach State Pension age?"
-    }
-
-    "render page with paragraph 'You’ll reach State Pension age on' " in {
-      val sDate = langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6))
-      assertContainsDynamicMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        sDate,
-        null,
-        null
-      )
+      h2.text() shouldBe whenWillReachSPA
     }
 
     "render page with text - You will reach your  State Pension age on 6 September 2015" in {
-      assertContainsDynamicMessage(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p_1b']",
-        "nisp.excluded.willReach",
-        langUtils.Dates.formatDate(LocalDate.of(2015, 9, 6)),
-        null,
-        null
+        willReachSPASep2015
       )
     }
 
-    "render page with text  We’re unable to calculate your State Pension forecast as you have paid a reduced rate of National Insurance as a married woman (opens in new tab)." in {
-      assertEqualsValue(
+    "render page with State Pension age may change in the future help text" in {
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='excluded__sp__p_1c']",
+        "Your State Pension age and forecast are not a guarantee and are based on the current law. Your State Pension age may change in the future."
+      )
+    }
+
+    "render page text `We’re unable to calculate your State Pension forecast...` with MWRRE help text and page link" in {
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__p1']",
-        messages("nisp.excluded.mwrre.sp", messages("nisp.excluded.mwrre.sp.linktext")) + "."
+        reducedRateMarriedWomanText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='exclusions__sp__mwrre__link1']",
-        "https://www.gov.uk/reduced-national-insurance-married-women"
+        reducedRateMarriedWomanLink
       )
     }
 
     "render page with message unable to pay gaps information text" in {
-      htmlAccountDoc.select("[data-spec='exclusion_mwrre_cant_pay_gaps_sp_p1']").text() shouldBe
-        "This means you are unable to pay for gaps in your National Insurance record online."
+      assertEqualsText(
+        htmlAccountDoc,
+        "[data-spec='exclusion_mwrre_cant_pay_gaps_sp_p1']",
+        cantFillGapsOnline
+      )
     }
 
     "render page with text  Contact the Future Pension Centre to find out if you'll benefit from paying voluntary contributions." in {
-      assertEqualsValue(
+      assertEqualsText(
         htmlAccountDoc,
         "[data-spec='excluded_sp__p1']",
-        messages(
-          "nisp.excluded.contactFuturePensionCentre",
-          messages("nisp.excluded.contactFuturePensionCentre.linktext")
-        )
+        contactFuturePensionsText
       )
       assertLinkHasValue(
         htmlAccountDoc,
         "[data-spec='excluded_sp__link1']",
-        "https://www.gov.uk/future-pension-centre"
+        contactFuturePensionsLink
       )
     }
 
