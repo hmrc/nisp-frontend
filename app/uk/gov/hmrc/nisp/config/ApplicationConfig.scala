@@ -81,13 +81,14 @@ class ApplicationConfig @Inject()(config: Configuration, servicesConfig: Service
   val showFullNI: Boolean                   = getConfBool("features.fullNIrecord", false)
   val futureProofPersonalMax: Boolean       = getConfBool("features.future-proof.personalMax", false)
   val isWelshEnabled: Boolean               = getConfBool("features.welsh-translation", false)
-  val class2Enabled: Boolean                = getConfBool("features.class2Enabled", false)
+  val class2Enabled: Boolean                = getConfBool("features.class2.enabled", false)
 
   val signOutUrl: String                    = getString("sign-out.url")
   val niRecordPayableYears: Int             = getInt("numberOfPayableTaxYears")
   val friendlyUsers: Seq[String]            = config.get[Seq[String]]("allowedUsers.friendly")
   val allowedUsersEndOfNino: Seq[String]    = config.get[Seq[String]]("allowedUsers.endOfNino")
   val nispModellingFrontendUrl: String      = getString("nisp-modelling.url")
+  val nispModellingFrontendCL2Url: String   = getString("nisp-modelling.cl2Url")
 
   val citizenDetailsServiceUrl: String       = baseUrl("citizen-details")
   val identityVerificationServiceUrl: String = baseUrl("identity-verification")
