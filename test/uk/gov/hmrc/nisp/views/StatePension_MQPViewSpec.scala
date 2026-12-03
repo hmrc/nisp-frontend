@@ -121,6 +121,7 @@ class StatePension_MQPViewSpec extends HtmlSpec with Injecting with WireMockSupp
 
   val nispMainTitle = "Your State Pension summary"
   val nispTitleExtension = "Check your State Pension"
+  val getStatePensionOn = "You can get your State Pension on"
 
 
   "The State Pension page" when {
@@ -201,11 +202,10 @@ class StatePension_MQPViewSpec extends HtmlSpec with Injecting with WireMockSupp
 
         "render page with text 'You can get your State Pension on 7 june 2020' " in {
           mockSetup
-          assertEqualsValue(
+          assertEqualsText(
             nonForeignDoc,
             "[data-spec='state_pension_forecast_only__panel1'] [data-component='nisp_panel__title']",
-            Messages("nisp.main.basedOn") + " " +
-              langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
+            getStatePensionOn + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
           )
         }
 
@@ -605,10 +605,10 @@ class StatePension_MQPViewSpec extends HtmlSpec with Injecting with WireMockSupp
 
           "render page with text 'You can get your State Pension on 7 june 2020' " in {
             mockSetup
-            assertEqualsValue(
+            assertEqualsText(
               nonForeignDoc,
               "[data-component='nisp_panel'] [data-component='nisp_panel__title']",
-              Messages("nisp.main.basedOn") + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
+              getStatePensionOn + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
             )
           }
 
@@ -1037,10 +1037,10 @@ class StatePension_MQPViewSpec extends HtmlSpec with Injecting with WireMockSupp
 
           "render page with text 'You can get your State Pension on 7 june 2020' " in {
             mockSetup
-            assertEqualsValue(
+            assertEqualsText(
               nonForeignDoc,
               "[data-component='nisp_panel'] [data-component='nisp_panel__title']",
-              Messages("nisp.main.basedOn") + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
+              getStatePensionOn + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
             )
           }
 
@@ -1438,10 +1438,10 @@ class StatePension_MQPViewSpec extends HtmlSpec with Injecting with WireMockSupp
 
           "render page with text 'You can get your State Pension on 7 june 2020' " in {
             mockSetup
-            assertEqualsValue(
+            assertEqualsText(
               nonForeignDoc,
               "[data-spec='state_pension__panel1'] [data-component='nisp_panel__title']",
-              Messages("nisp.main.basedOn") + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
+              getStatePensionOn + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
             )
           }
 
@@ -1839,11 +1839,10 @@ class StatePension_MQPViewSpec extends HtmlSpec with Injecting with WireMockSupp
 
           "render page with text 'You can get your State Pension on 7 june 2020' " in {
             mockSetup
-            assertEqualsValue(
+            assertEqualsText(
               nonForeignDoc,
               "[data-spec='state_pension__panel1'] [data-component='nisp_panel__title']",
-              Messages("nisp.main.basedOn") + " " +
-                langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
+              getStatePensionOn + " " + langUtils.Dates.formatDate(LocalDate.of(2020, 6, 7))
             )
           }
 
