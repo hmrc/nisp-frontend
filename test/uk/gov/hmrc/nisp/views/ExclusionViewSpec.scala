@@ -27,7 +27,7 @@ import uk.gov.hmrc.nisp.fixtures.NispAuthedUserFixture
 import uk.gov.hmrc.nisp.helpers.TestAccountBuilder
 import uk.gov.hmrc.nisp.models.Exclusion
 import uk.gov.hmrc.nisp.utils.Constants
-import uk.gov.hmrc.nisp.views.html.{excluded_dead, excluded_mci, excluded_sp}
+import uk.gov.hmrc.nisp.views.html.{excluded_dead, excluded_sp}
 import uk.gov.hmrc.play.language.LanguageUtils
 
 import java.time.{Instant, LocalDate}
@@ -443,121 +443,6 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
       htmlAccountDoc
         .select("""[data-spec="excluded_sp__govukButton"]""")
         .isEmpty shouldBe true
-    }
-  }
-
-  "Exclusion Manual Correspondence Indicator(MCI)" should {
-    lazy val sResult = inject[excluded_mci]
-
-    lazy val htmlAccountDoc = asDocument(sResult(Exclusion.ManualCorrespondenceIndicator, Some(40)).toString)
-
-    "render with correct page title" in {
-      assertElementContainsText(
-        htmlAccountDoc,
-        "title",
-        messages("nisp.excluded.mci.title") +
-          Constants.titleSplitter +
-          messages("nisp.title.extension") +
-          Constants.titleSplitter +
-          messages("nisp.gov-uk")
-      )
-    }
-
-    "render page with heading 'You cannot access your account right now'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__h1']",
-        "nisp.excluded.mci.title"
-      )
-
-    }
-
-    "render page with text  'We need to speak to you before you can log in to the service.' " in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__p_lede']",
-        "nisp.excluded.mci.info"
-      )
-    }
-
-    "render page with text 'How to contact us'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__h2']",
-        "nisp.excluded.mci.howToFix"
-      )
-    }
-
-    "render page with message 'Telephone: 0300 200 3300' " in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__ul__how_to_fix__1']",
-        "nisp.excluded.mci.howToFix.message1"
-      )
-    }
-
-    "render page with message 'Textphone: 0300 200 3319'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__ul__how_to_fix__2']",
-        "nisp.excluded.mci.howToFix.message2"
-      )
-    }
-
-    "render page with message 'Outside UK: +44 135 535 9022'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__ul__how_to_fix__3']",
-        "nisp.excluded.mci.howToFix.message3"
-      )
-    }
-
-    "render page with message 'Phone lines are open:'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__p2']",
-        "nisp.excluded.mci.howToContact"
-      )
-    }
-
-    "render page with message '8am to 8pm, Monday to Friday'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__ul__how_to_contact__1']",
-        "nisp.excluded.mci.howToContact.weekdays"
-      )
-    }
-
-    "render page with message '8am to 4pm Saturdays'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__ul__how_to_contact__2']",
-        "nisp.excluded.mci.howToContact.saturday"
-      )
-    }
-
-    "render page with message '9am to 5pm Sundays'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__ul__how_to_contact__3']",
-        "nisp.excluded.mci.howToContact.sunday"
-      )
-    }
-
-    "render page with message 'Closed bank holidays.'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__p3']",
-        "nisp.excluded.mci.howToContact.bankholiday"
-      )
-    }
-
-    "render page with message 'Find out about call charges (opens in a new window)'" in {
-      assertEqualsMessage(
-        htmlAccountDoc,
-        "[data-spec='excluded_mci__link1']",
-        "nisp.excluded.mci.howToContact.link"
-      )
     }
   }
 
