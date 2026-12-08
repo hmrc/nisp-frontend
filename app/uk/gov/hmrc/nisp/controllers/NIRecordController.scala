@@ -160,7 +160,7 @@ class NIRecordController @Inject()(
         case _ => false
       }
       val payableGapInfo = PayableGapInfo(appConfig.niRecordPayableYears)
-      
+
       Ok(
         if (class2Enabled) {
           niRecordPageClass2(
@@ -178,7 +178,7 @@ class NIRecordController @Inject()(
             showFullNI = showFullNI,
             currentDate = dateProvider.currentDate,
             viewPayableGapsToggle = showViewPayableGapsButton,
-            nispModellingPayableGapsURL = appConfig.nispModellingFrontendUrl,
+            nispModellingPayableGapsURL = appConfig.nispModellingFrontendCL2Url,
             payableGapInfo = payableGapInfo,
             niUpdateYearURL = appConfig.nationalInsuranceUpdateYearLink,
             currentTaxYear = current
