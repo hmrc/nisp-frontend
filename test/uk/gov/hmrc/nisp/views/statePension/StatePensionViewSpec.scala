@@ -31,6 +31,7 @@ import uk.gov.hmrc.http.test.WireMockSupport
 import uk.gov.hmrc.http.{SessionKeys, UpstreamErrorResponse}
 import uk.gov.hmrc.mongoFeatureToggles.model.FeatureFlag
 import uk.gov.hmrc.nisp.builders.NationalInsuranceTaxYearBuilder
+import uk.gov.hmrc.nisp.config.ApplicationConfig
 import uk.gov.hmrc.nisp.controllers.StatePensionController
 import uk.gov.hmrc.nisp.controllers.auth.*
 import uk.gov.hmrc.nisp.helpers.*
@@ -56,6 +57,7 @@ class StatePensionViewSpec
   val mockAuditConnector: AuditConnector                     = mock[AuditConnector]
   val mockNationalInsuranceService: NationalInsuranceService = mock[NationalInsuranceService]
   val mockStatePensionService: StatePensionService           = mock[StatePensionService]
+  val mockAppConfig: ApplicationConfig                       = mock[ApplicationConfig]
 
   lazy val langUtils: LanguageUtils = inject[LanguageUtils]
 
