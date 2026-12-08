@@ -81,7 +81,7 @@ class ApplicationConfig @Inject()(config: Configuration, servicesConfig: Service
   val showFullNI: Boolean                   = getConfBool("features.fullNIrecord", false)
   val futureProofPersonalMax: Boolean       = getConfBool("features.future-proof.personalMax", false)
   val isWelshEnabled: Boolean               = getConfBool("features.welsh-translation", false)
-  val class2Enabled: Boolean                = getConfBool("features.class2.enabled", false)
+  val class2Enabled: Boolean                = getBoolean("features.class2.enabled")
 
   val signOutUrl: String                    = getString("sign-out.url")
   val niRecordPayableYears: Int             = getInt("numberOfPayableTaxYears")
