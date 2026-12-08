@@ -95,6 +95,8 @@ class StatePension_CopeViewSpec extends HtmlSpec with ScalaFutures with Injectin
     ), mockUserNino.nino)
     when(mockFeatureFlagService.get(NewStatePensionUIToggle))
       .thenReturn(Future.successful(FeatureFlag(NewStatePensionUIToggle, isEnabled = false)))
+    when(mockAppConfig.researchSurveyUrl).thenReturn("https://example.com/survey")
+    when(mockAppConfig.researchSurveyEnabled).thenReturn(true)
   }
 
   override def fakeApplication(): Application = GuiceApplicationBuilder()

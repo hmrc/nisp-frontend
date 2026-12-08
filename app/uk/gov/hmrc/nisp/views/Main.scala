@@ -18,7 +18,7 @@ package uk.gov.hmrc.nisp.views
 
 import com.google.inject.ImplementedBy
 import play.api.Logging
-import play.api.i18n.Messages
+import play.api.i18n.{Lang, Messages}
 import play.api.mvc.Request
 import play.twirl.api.{Html, HtmlFormat}
 import uk.gov.hmrc.hmrcfrontend.views.viewmodels.hmrcstandardpage.ServiceURLs
@@ -27,8 +27,9 @@ import uk.gov.hmrc.nisp.controllers.auth.AuthenticatedRequest
 import uk.gov.hmrc.nisp.controllers.routes
 import uk.gov.hmrc.nisp.views.html.components.{additionalScripts, additionalStylesheets}
 import uk.gov.hmrc.sca.config.BackLinkConfig
-import uk.gov.hmrc.sca.models.BannerConfig
+import uk.gov.hmrc.sca.models.{BannerConfig, UrBanner}
 import uk.gov.hmrc.sca.services.WrapperService
+import uk.gov.hmrc.sca.utils.Keys
 import uk.gov.hmrc.sca.views.html.PtaHead
 
 import javax.inject.Inject
@@ -43,6 +44,7 @@ trait Main {
              optCustomLayout: Option[Html => Html] = None,
              sidebar: Option[Html] = None,
              hideNavBar: Boolean = false,
+             researchBanner: Option[UrBanner] = None,
              fullWidth: Boolean = false
            )(
              contentBlock: Html
@@ -57,6 +59,7 @@ class MainImpl @Inject()(
                           additionalStyles: additionalStylesheets,
                           additionalScripts: additionalScripts,
                           ptaHead: PtaHead,
+                          wrapperConfig: uk.gov.hmrc.sca.config.AppConfig,
                           appConfig: ApplicationConfig
                         ) extends Main with Logging {
 
@@ -68,6 +71,7 @@ class MainImpl @Inject()(
                       optCustomLayout: Option[Html => Html],
                       sidebar: Option[Html],
                       hideNavBar: Boolean,
+                      researchBanner: Option[UrBanner],
                       fullWidth: Boolean
                     )(
                       contentBlock: Html
@@ -82,6 +86,17 @@ class MainImpl @Inject()(
       case Failure(exception) => throw exception
     }
 
+    val layoutRequest = researchBanner.fold(request) { banner =>
+      implicit val lang: Lang = Lang(request.cookies.get("PLAY_LANG").map(_.value).getOrElse("en"))
+      val wrapperData = request.attrs.get(Keys.wrapperDataKey).getOrElse(wrapperConfig.fallbackWrapperDataResponse)
+      request.addAttr(Keys.wrapperDataKey, wrapperData.copy(
+        urBanners = wrapperData.urBanners.filterNot(_.page == banner.page) :+ banner
+      ))
+    }
+    logger.info(s"Request path: ${layoutRequest.path}")
+    logger.info(s"Research banner page: ${researchBanner.map(_.page)}")
+    logger.info(s"Wrapper data banners: ${layoutRequest.attrs.get(Keys.wrapperDataKey).map(_.urBanners)}")
+    logger.info(s"Show UR banner: $showUrBanner")
     wrapperService.standardScaLayout(
       content = contentBlock,
       pageTitle = Some(fullPageTitle),
@@ -106,6 +121,6 @@ class MainImpl @Inject()(
       optTrustedHelper = trustedHelper,
       fullWidth = fullWidth,
       hideMenuBar = hideNavBar
-    )(messages, request)
+    )(messages, layoutRequest)
   }
 }

@@ -104,6 +104,8 @@ class StatePensionViewSpec extends HtmlSpec with Injecting with WireMockSupport 
     when(mockAppConfig.pertaxAuthBaseUrl).thenReturn(s"http://localhost:${wireMockServer.port()}")
     when(mockFeatureFlagService.get(NewStatePensionUIToggle))
       .thenReturn(Future.successful(FeatureFlag(NewStatePensionUIToggle, isEnabled = false)))
+    when(mockAppConfig.researchSurveyUrl).thenReturn("https://example.com/survey")
+    when(mockAppConfig.researchSurveyEnabled).thenReturn(true)
   }
 
   lazy val statePensionController: StatePensionController = standardInjector.instanceOf[StatePensionController]

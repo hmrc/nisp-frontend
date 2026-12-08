@@ -105,4 +105,7 @@ class ApplicationConfig @Inject()(config: Configuration, servicesConfig: Service
   val gracePeriodEndMonth: Int                = config.getOptional[Int]("gracePeriod.end.month").getOrElse(5)
   val gracePeriodEndDay: Int                  = config.getOptional[Int]("gracePeriod.end.day").getOrElse(6)
 
+  val researchSurveyUrl: String = getString("state-pension-survey.url")
+  val researchSurveyEnabled: Boolean = getConfBool("features.statePensionSurveyEnabled", false)
+
 }

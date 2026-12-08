@@ -24,6 +24,8 @@
 @import uk.gov.hmrc.nisp.views.html.includes.newComponents.{P, H1, H2, Link, details, insetText, NispPageHeading, Panel}
 @import uk.gov.hmrc.nisp.views.html.includes.{abroad, spChart, continueWorking, fillGapsFutureProof, fillGaps, contractedOut, deferral, fillGapsMQP, reached, statePensionAgeUnderConsideration}
 @import uk.gov.hmrc.nisp.views.Main
+@import uk.gov.hmrc.nisp.config.ApplicationConfig
+@import uk.gov.hmrc.sca.models.{UrBanner, UrBannerDetails}
 
 @this(
         main: Main,
@@ -47,7 +49,8 @@
         panel: Panel,
         insetText: insetText,
         govukWarningText: GovukWarningText,
-        nispPageHeading: NispPageHeading
+        nispPageHeading: NispPageHeading,
+        appConfig: ApplicationConfig
 )
 
 @(
@@ -96,7 +99,19 @@
 
     @main(
         pageTitle = messages("nisp.main.title"),
-        sidebar = Some(sidebar)
+        sidebar = Some(sidebar),
+        researchBanner = Some(UrBanner(
+        page = request.path,
+        link = appConfig.researchSurveyUrl,
+        isEnabled = appConfig.researchSurveyEnabled,
+        bannerDetails = Some(UrBannerDetails(
+            titleEn = messages("nisp.statePension.research.title"),
+            titleCy = messages("nisp.statePension.research.title"),
+            linkTextEn = messages("nisp.statePension.research.linkText"),
+            linkTextCy = messages("nisp.statePension.research.linkText"),
+            hideCloseButton = false
+        ))
+    ))
     ) {
 
         @nispPageHeading(

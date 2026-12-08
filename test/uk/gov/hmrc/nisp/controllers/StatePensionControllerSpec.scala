@@ -71,6 +71,8 @@ class StatePensionControllerSpec extends UnitSpec with BeforeAndAfterEach with G
     when(mockAppConfig.gracePeriodStartMonth).thenReturn(4)
     when(mockAppConfig.gracePeriodEndDay).thenReturn(7)
     when(mockAppConfig.gracePeriodEndMonth).thenReturn(5)
+    when(mockAppConfig.researchSurveyUrl).thenReturn("https://example.com/survey")
+    when(mockAppConfig.researchSurveyEnabled).thenReturn(true)
   }
 
   def generateFakeRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest().withSession(
