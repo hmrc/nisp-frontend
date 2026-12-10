@@ -507,55 +507,6 @@ class StatePensionViewSpec extends HtmlSpec with Injecting with WireMockSupport 
             )
           }
 
-          "render the research survey banner" when {
-
-            val researchUrl = "https://research.example.com"
-
-            def renderDoc(surveyEnabled: Boolean) = {
-              mockSetup
-              when(mockAppConfig.researchSurveyEnabled).thenReturn(surveyEnabled)
-              when(mockAppConfig.researchSurveyUrl).thenReturn(researchUrl)
-              asDocument(contentAsString(statePensionController.show()(generateFakeRequest)))
-            }
-
-            "researchSurveyEnabled is true" should {
-
-              "render the notification banner" in {
-                val doc = renderDoc(surveyEnabled = true)
-                doc.select(".govuk-notification-banner").size() shouldBe 1
-              }
-
-              "render the banner text" in {
-                val doc = renderDoc(surveyEnabled = true)
-                assertElementContainsText(
-                  doc,
-                  ".govuk-notification-banner__heading",
-                  messages("nisp.statePension.research.title")
-                )
-              }
-
-              "render the link with the research URL" in {
-                val doc = renderDoc(surveyEnabled = true)
-                val link = doc.select(".govuk-notification-banner__link")
-                link.attr("href") shouldBe researchUrl
-                link.text() shouldBe messages("nisp.statePension.research.linkText")
-              }
-            }
-
-            "researchSurveyEnabled is false" should {
-
-              "not render the notification banner" in {
-                val doc = renderDoc(surveyEnabled = false)
-                doc.select(".govuk-notification-banner").isEmpty shouldBe true
-              }
-
-              "not render the research link" in {
-                val doc = renderDoc(surveyEnabled = false)
-                doc.select(s"a[href=$researchUrl]").isEmpty shouldBe true
-              }
-            }
-          }
-
         }
 
         "State Pension view with NON-MQP : Personal Max: With State Pension age under consideration message" should {

@@ -48,9 +48,7 @@
         panel: Panel,
         insetText: insetText,
         govukWarningText: GovukWarningText,
-        nispPageHeading: NispPageHeading,
-        govukNotificationBanner : GovukNotificationBanner,
-        appConfig: ApplicationConfig
+        nispPageHeading: NispPageHeading
 
 )
 
@@ -96,13 +94,6 @@
     </div>
 }
 
-@html = {
-    <p class="govuk-notification-banner__heading">
-        @messages("nisp.statePension.research.title")
-        <a class="govuk-notification-banner__link" href="@appConfig.researchSurveyUrl">@messages("nisp.statePension.research.linkText")</a>.
-    </p>
-}
-
 @defining(Some(user)) { _ =>
 
     @main(
@@ -110,11 +101,6 @@
         sidebar = Some(sidebar)
     ) {
 
-    @if(appConfig.researchSurveyEnabled) {
-        @govukNotificationBanner(NotificationBanner(
-        content = HtmlContent(html)
-        ))
-    }
         @nispPageHeading(
             text = messages("nisp.main.h1.title"),
             section = messages(user.name.getOrElse("")),
