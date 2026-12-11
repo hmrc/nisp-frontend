@@ -16,16 +16,20 @@
 
 package uk.gov.hmrc.nisp.views
 
+import org.jsoup.nodes.Document
 import org.mockito.Mockito.when
+import play.api.inject.bind
+import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.mvc.AnyContentAsEmpty
 import play.api.test.{FakeRequest, Injecting}
 import uk.gov.hmrc.auth.core.ConfidenceLevel
 import uk.gov.hmrc.auth.core.retrieve.LoginTimes
 import uk.gov.hmrc.nisp.config.ApplicationConfig
-import uk.gov.hmrc.nisp.controllers.auth.{AuthDetails, ExcludedAuthenticatedRequest, NispAuthedUser}
+import uk.gov.hmrc.nisp.controllers.auth.{AuthDetails, ExcludedAuthenticatedRequest, GracePeriodAction, NispAuthedUser}
 import uk.gov.hmrc.nisp.fixtures.NispAuthedUserFixture
-import uk.gov.hmrc.nisp.helpers.TestAccountBuilder
+import uk.gov.hmrc.nisp.helpers.{FakeGracePeriodAction, TestAccountBuilder}
 import uk.gov.hmrc.nisp.models.Exclusion
+import uk.gov.hmrc.nisp.services.GracePeriodService
 import uk.gov.hmrc.nisp.utils.Constants
 import uk.gov.hmrc.nisp.views.html.{excluded_dead, excluded_mci, excluded_sp}
 import uk.gov.hmrc.play.language.LanguageUtils
@@ -719,6 +723,63 @@ class ExclusionViewSpec extends HtmlSpec with Injecting {
 
     "render the UR banner" in {
       assert(htmlAccountDoc.getElementsByClass("full-width-banner__title") != null)
+    }
+
+    "render the research survey banner" when {
+
+      val researchUrl = "https://research.example.com"
+
+      val mockGracePeriodService: GracePeriodService = mock[GracePeriodService]
+
+      def renderDoc(surveyEnabled: Boolean): Document = {
+        when(mockAppConfig.researchSurveyEnabled).thenReturn(surveyEnabled)
+        when(mockAppConfig.researchSurveyUrl).thenReturn(researchUrl)
+
+        val view = GuiceApplicationBuilder()
+          .overrides(
+            bind[ApplicationConfig].toInstance(mockAppConfig),
+            bind[GracePeriodAction].to[FakeGracePeriodAction],
+            bind[GracePeriodService].toInstance(mockGracePeriodService))
+          .build()
+          .injector
+          .instanceOf[excluded_sp]
+
+        asDocument(
+          view(Exclusion.PostStatePensionAge, Some(70), Some(LocalDate.of(2015, 9, 6)), true, Some(true)).toString
+        )
+      }
+
+      "researchSurveyEnabled is true" should {
+
+        "render the notification banner" in {
+          renderDoc(surveyEnabled = true).select(".govuk-notification-banner").size() shouldBe 1
+        }
+
+        "render the banner text" in {
+          assertElementContainsText(
+            renderDoc(surveyEnabled = true),
+            ".govuk-notification-banner__heading",
+            messages("nisp.statePension.research.title")
+          )
+        }
+
+        "render the link with the research URL" in {
+          val link = renderDoc(surveyEnabled = true).select(".govuk-notification-banner__link")
+          link.attr("href") shouldBe researchUrl
+          link.text() shouldBe messages("nisp.statePension.research.linkText")
+        }
+      }
+
+      "researchSurveyEnabled is false" should {
+
+        "not render the notification banner" in {
+          renderDoc(surveyEnabled = false).select(".govuk-notification-banner").isEmpty shouldBe true
+        }
+
+        "not render the research link" in {
+          renderDoc(surveyEnabled = false).select(s"a[href=$researchUrl]").isEmpty shouldBe true
+        }
+      }
     }
 
     "render with correct page title" in {

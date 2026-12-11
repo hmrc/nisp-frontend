@@ -52,7 +52,8 @@
         otherWaysToIncreaseIncome: otherWaysToIncreaseIncome,
         contractedOut: contractedOutPensionScheme,
         statePensionFooter: StatePensionFooter,
-        printLink: PrintLink
+        printLink: PrintLink,
+        govukNotificationBanner : GovukNotificationBanner
 )
 @(
         statePension: StatePension,
@@ -76,12 +77,24 @@
     langUtils.Dates.formatDate(statePension.pensionDate)
 }
 
+@html = {
+<p class="govuk-notification-banner__heading">
+    @messages("nisp.statePension.research.title")
+    <a class="govuk-notification-banner__link" href="@appConfig.researchSurveyUrl">@messages("nisp.statePension.research.linkText")</a>.
+</p>
+}
 
 @defining(Some(user)) { _ =>
 
     @main(
         pageTitle = messages("nisp.main.title")
     ) {
+
+    @if(appConfig.researchSurveyEnabled) {
+        @govukNotificationBanner(NotificationBanner(
+        content = HtmlContent(html)
+        ))
+    }
 
         @h1(
             elmId = Some("mainTitle"),

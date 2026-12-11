@@ -40,6 +40,7 @@
         h2: H2,
         link: Link,
         govukButton: GovukButton,
+        govukNotificationBanner : GovukNotificationBanner,
         appConfig: ApplicationConfig
 )
 
@@ -88,9 +89,24 @@
 }
 
 
+@html = {
+<p class="govuk-notification-banner__heading">
+    @messages("nisp.statePension.research.title")
+    <a class="govuk-notification-banner__link" href="@appConfig.researchSurveyUrl">@messages("nisp.statePension.research.linkText")</a>.
+</p>
+}
+
+
 @main(
-    pageTitle = messages("nisp.main.title")
+    pageTitle = messages("nisp.main.title"),
+    showUrBanner = if(appConfig.researchSurveyEnabled) false else true
 ) {
+
+    @if(appConfig.researchSurveyEnabled && exclusion.equals(PostStatePensionAge)) {
+        @govukNotificationBanner(NotificationBanner(
+        content = HtmlContent(html)
+        ))
+    }
 
     @h1(
         elmId = Some("mainTitle"),
