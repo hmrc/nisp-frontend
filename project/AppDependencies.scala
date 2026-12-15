@@ -19,18 +19,18 @@ import sbt.*
 object AppDependencies {
 
   private val playVersion            = "play-30"
-  private val hmrcScaWrapperVersion  = "6.4.0"
-  private val hmrcMongoToggleVersion = "2.5.0"
+  private val hmrcScaWrapperVersion  = "6.6.0"
+  private val hmrcMongoFeatureTogglesClientVersion = "3.1.0"
 
   private val compile: Seq[ModuleID] = Seq(
     "uk.gov.hmrc" %% s"sca-wrapper-$playVersion"                   % hmrcScaWrapperVersion,
-    "uk.gov.hmrc" %% s"mongo-feature-toggles-client-$playVersion"  % hmrcMongoToggleVersion,
+    "uk.gov.hmrc" %% s"mongo-feature-toggles-client-$playVersion"  % hmrcMongoFeatureTogglesClientVersion,
     "uk.gov.hmrc" %% "tax-year"                                    % "6.0.0"
   )
 
   private val test: Seq[ModuleID] = Seq(
     "uk.gov.hmrc" %% s"sca-wrapper-test-$playVersion"                  % hmrcScaWrapperVersion,
-    "uk.gov.hmrc" %% s"mongo-feature-toggles-client-test-$playVersion" % hmrcMongoToggleVersion
+    "uk.gov.hmrc" %% s"mongo-feature-toggles-client-test-$playVersion" % hmrcMongoFeatureTogglesClientVersion
   ).map(_ % Test)
 
   def apply(): Seq[ModuleID] = compile ++ test

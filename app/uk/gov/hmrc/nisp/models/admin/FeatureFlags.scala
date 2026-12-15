@@ -18,30 +18,15 @@ package uk.gov.hmrc.nisp.models.admin
 
 import uk.gov.hmrc.mongoFeatureToggles.model.FeatureFlagName
 
-case object ExcessiveTrafficToggle extends FeatureFlagName {
-  override val name: String = "excessive-traffic-toggle"
-  override val description: Option[String] = Some(
-    "Enable/disable excessive traffic message displayed"
-  )
+enum FeatureFlag(val name: String) extends FeatureFlagName {
+
+  case ExcessiveTrafficToggle extends FeatureFlag("excessive-traffic-toggle")
+
+  case ViewPayableGapsToggle extends FeatureFlag("view-payable-gaps-toggle")
+
+  case FriendlyUserFilterToggle extends FeatureFlag("friendly-user-filter-toggle")
+
+  case NewStatePensionUIToggle extends FeatureFlag("new-state-pension-UI")
 }
 
-case object ViewPayableGapsToggle extends FeatureFlagName {
-  override val name: String = "view-payable-gaps-toggle"
-  override val description: Option[String] = Some(
-    "Enable/disable the View payable gaps button on NI record"
-  )
-}
-
-case object FriendlyUserFilterToggle extends FeatureFlagName {
-  override val name: String = "friendly-user-filter-toggle"
-  override val description: Option[String] = Some(
-    "Enable/disable allowing specific users through instead of everybody."
-  )
-}
-
-case object NewStatePensionUIToggle extends FeatureFlagName {
-  override val name: String = "new-state-pension-UI"
-  override val description: Option[String] = Some(
-    "Enable/disable new State Pension UI"
-  )
-}
+export FeatureFlag.*
