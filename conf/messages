@@ -693,3 +693,10 @@ nisp.nirecord.fullyear.notpaid = Full year not paid
 nisp.main.context.fillGaps.yourNonPayableGaps.show = Show
 
 nisp.nirecord.notAvailableYet = Not available yet
+
+#**********************
+# UR Survey Banner
+#**********************
+
+nisp.statePension.research.title = We want to hear from you. Share your feedback and help us improve the service for you.
+nisp.statePension.research.linkText = Take a short survey

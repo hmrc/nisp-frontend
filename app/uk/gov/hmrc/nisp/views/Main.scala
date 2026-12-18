@@ -100,7 +100,7 @@ class MainImpl @Inject()(
       ),
       bannerConfig = BannerConfig(
         showAlphaBanner = false,
-        showBetaBanner = true,
+        showBetaBanner = false,
         showHelpImproveBanner = showUrBanner
       ),
       optTrustedHelper = trustedHelper,

@@ -706,3 +706,10 @@ nisp.nirecord.fullyear.notpaid = nisp.nirecord.fullyear.notpaid
 nisp.main.context.fillGaps.yourNonPayableGaps.show = nisp.main.context.fillGaps.yourNonPayableGaps.show
 
 nisp.nirecord.notAvailableYet = nisp.nirecord.notAvailableYet
+
+#**********************
+# UR Survey Banner
+#**********************
+
+nisp.statePension.research.title = Are you over or near sate pension age?
+nisp.statePension.research.linkText = Please take out survey to help improve the service (opens in a new tab)

@@ -27,7 +27,6 @@ class NispModule extends Module {
     Seq(
       bind[ExcludedAuthAction].to[ExcludedAuthActionImpl],
       bind[AuthRetrievals].to[AuthRetrievalsImpl],
-      bind[ApplicationStartUp].toSelf.eagerly(),
       bind[Clock].toInstance(Clock.systemDefaultZone())
     )
 }
